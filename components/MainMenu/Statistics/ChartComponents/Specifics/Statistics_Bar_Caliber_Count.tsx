@@ -58,48 +58,54 @@ export default function Statistics_Bar_Caliber_Count({collection}:Props){
         setModalItems(detailItemArray)
     }
 
+    function findLargestValueInObject(obj: { [key: string]: number }): number {
+        let largestValue: number | undefined
+
+        for (const value of Object.values(obj)) {
+            if (largestValue === undefined || value > largestValue) {
+                largestValue = value
+            }
+        }
+
+        return largestValue ?? 0
+    }
+
     useEffect(()=>{
         setUniqueCalibers({})
         setMaxSize(0)
         async function getCollectionSize(){
             let localUniqueCalibers:{[key: string]: number} = {}
-            let localMaxSize = 0
             let localTotalShots = 0
             for(const screen of screenNameParamsAll){
                 if(screen.startsWith(collection)){
                     const collectionSize = await db.select().from(schema[screen]).where(ne(schema[screen].sold_isSold, true))
                     for(const item of collectionSize){
-                        const itemCaliber = item.caliber.join(", ") ?? "---"
+                        const itemCaliber = item.caliber?.join(", ") ?? "---"
                         if("currentStock" in item){
                             if(localUniqueCalibers[itemCaliber]){
                                 const currentCount = localUniqueCalibers[itemCaliber]
                                 const newCount = currentCount + parseInt(item.currentStock)
-                                localUniqueCalibers = {...localUniqueCalibers, [itemCaliber]: parseInt(newCount)}
+                                localUniqueCalibers = {...localUniqueCalibers, [itemCaliber]: newCount}
                             } else {
                                 localUniqueCalibers = {...localUniqueCalibers, [itemCaliber]: parseInt(item.currentStock)}
-                            }
-                            if(item.currentStock > localMaxSize){
-                                localMaxSize = parseInt(item.currentStock)
                             }
                             localTotalShots += parseInt(item.currentStock)
                         } else {
                             if(localUniqueCalibers[itemCaliber]){
                                 const currentCount = localUniqueCalibers[itemCaliber]
                                 const newCount = currentCount + 1
-                                localUniqueCalibers = {...localUniqueCalibers, [itemCaliber]: parseInt(newCount)}
+                                localUniqueCalibers = {...localUniqueCalibers, [itemCaliber]: newCount}
                             } else {
                                 localUniqueCalibers = {...localUniqueCalibers, [itemCaliber]: 1}
                             }
-                            if(localUniqueCalibers[itemCaliber] > localMaxSize){
-                                localMaxSize = localUniqueCalibers[itemCaliber]
-                            }
+                            
                             localTotalShots += 1
                         }
                     }
                 }
             }
+            setMaxSize(findLargestValueInObject(localUniqueCalibers))
             setUniqueCalibers(localUniqueCalibers)
-            setMaxSize(localMaxSize)
             setTotalShots(localTotalShots)
         }
         getCollectionSize()
