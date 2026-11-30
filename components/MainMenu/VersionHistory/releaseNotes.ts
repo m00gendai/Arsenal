@@ -25,6 +25,40 @@ export interface Version {
 }
 
 export const versionHistory: Version[] = [
+    /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *\
+    |                           V5.2.1                        |
+    \* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+    {
+        title: "V5.2.0",
+        de: {
+            text: `
+Diverse Fehlerbehebungen
+`,
+            ios: "",
+            android: null
+        },
+        en: {
+            text: `
+Various bug fixes
+`,
+            ios: null,
+            android: null
+        },
+        fr: {
+            text: `
+Diverses corrections de bugs
+`,
+            ios: null,
+            android: null
+        },
+        it: {
+            text: `
+Varie correzioni di bug
+`,
+            ios: null,
+            android: null
+        }
+    },
      /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *\
     |                           V5.2.0                        |
     \* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
