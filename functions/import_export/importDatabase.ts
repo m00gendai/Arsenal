@@ -37,6 +37,10 @@ function checkDates(item: ItemType){
   legacyDatePickerTriggerFields.forEach(dateField => {
     if(dateField in parsedItem){
       const value = parsedItem[dateField]
+        // check if _unix value already exists for this field and ignore parsing legacy values
+        if (parsedItem[`${dateField}_unix`] !== null && parsedItem[`${dateField}_unix`] !== undefined){
+            return
+        } 
       // Check if value exists and needs parsing
       if(value !== null && value !== undefined){
         // If it's already a number, use it
