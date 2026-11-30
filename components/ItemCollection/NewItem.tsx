@@ -50,6 +50,7 @@ export default function NewItem({navigation}){
     const [itemData, setItemData] = useState<ItemType>(currentItem ? {...currentItem, id: uniqueId} : {...determineEmptyObject(currentCollection), id: uniqueId})
     const [itemDataCompare, setItemDataCompare] = useState<ItemType>(currentItem ? {...currentItem, id: uniqueId} : determineEmptyObject(currentCollection))
     const [saveState, setSaveState] = useState<boolean>(null)
+    const isSavedRef = useRef<boolean>(false)
     const [unsavedVisible, toggleUnsavedDialogVisible] = useState<boolean>(false)
     const [imageDialogVisible, toggleImageDialogVisible] = useState<boolean>(false)
     const [deleteImageIndex, setDeleteImageIndex] = useState<number>(0)
@@ -146,7 +147,14 @@ export default function NewItem({navigation}){
         setAlohaSnackbarText(`${"manufacturer" in value && value.manufacturer ? value.manufacturer : ""} ${"model" in value ? value.model : "designation" in value ?  value.designation : value.title} ${toastMessages.saved[language]}`)
         setAlohaSnackbarVisible(true)
         setCurrentItem({...itemData, id: value.id})
-        navigation.navigate("item")
+        isSavedRef.current = true
+        navigation.reset({
+            index: 1,
+            routes: [
+                { name: "itemCollection" },
+                { name: "item" },
+            ],
+        })
     }
     
     const pickImageAsync = async (indx:number) =>{
@@ -279,24 +287,17 @@ export default function NewItem({navigation}){
 
     useEffect(() => {
         const unsubscribe = navigation.addListener('beforeRemove', (e) => {
-            if(saveState === null){
+            if (isSavedRef.current || saveState === null || saveState) {
                 setHideBottomSheet(false)
                 return
             }
-            if (saveState) {
-                setHideBottomSheet(false)
-                return
-            }
-      
+
             e.preventDefault()
-
             setExitAction(e.data.action)
-
             toggleUnsavedDialogVisible(true)
-        });
+        })
 
-        return unsubscribe;
-
+        return unsubscribe
     }, [navigation, saveState])
 
     const handleDiscard = () => {
