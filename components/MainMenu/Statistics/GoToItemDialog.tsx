@@ -24,7 +24,7 @@ interface Props{
 export default function GoToItemDialog({collection, topic, modalTopic, items, visible, setVisible}:Props){
 
     const { language, switchLanguage, theme, switchTheme, generalSettings, setGeneralSettings, caliberDisplayNameList } = usePreferenceStore()
-    const { setCurrentItem } = useItemStore()
+    const { setCurrentItem, setCurrentCollection } = useItemStore()
     const navigation = useNavigation<NativeStackNavigationProp<StackParamList>>()
 
     function handleConfirm(){
@@ -34,6 +34,7 @@ export default function GoToItemDialog({collection, topic, modalTopic, items, vi
     function navigateToItem(id: string){
         const itemWithId = db.select().from(schema[collection]).where(eq(schema[collection].id, id)).all()
         setCurrentItem(itemWithId[0])
+        setCurrentCollection(collection)
         navigation.navigate("item")
         setVisible(false)
     }

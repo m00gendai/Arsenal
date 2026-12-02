@@ -1,6 +1,6 @@
 import { AmmoType, CollectionType, Color, distUnitNames, GunType, ItemType, Languages, SortingTypes, weightUnitNames } from "../lib/interfaces";
 import { SimpleTranslation, validationErros } from "../lib/textTemplates";
-import { dateTimeOptions, unitFields_Length, unitFields_Weight } from "../configs/configs";
+import { dateTimeOptions, generalLengthPrefixFields, unitFields_Length, unitFields_Weight } from "../configs/configs";
 import * as ImagePicker from "expo-image-picker"
 import { ImageResult, manipulateAsync } from 'expo-image-manipulator';
 import { Alert, Image } from "react-native"
@@ -256,7 +256,11 @@ export function convertWeightUnitsToSelectedUnit(selectedUnit: weightUnitNames, 
 }
 
 export function convertLengthUnitsToMillimeter(preferredUnits: PreferredUnits, lengthField:string, inputLength:string){
-    const unit:string = preferredUnits[`${lengthField}Unit` as keyof PreferredUnits] as distUnitNames
+    let checkedLengthField = lengthField
+    if(generalLengthPrefixFields.includes(lengthField)){
+        checkedLengthField = "generalLength"
+    }
+    const unit:string = preferredUnits[`${checkedLengthField}Unit` as keyof PreferredUnits] as distUnitNames
     const base = distUnits.filter(length => length.iso === unit)
     const conversion = base[0].base
     const lengthInMillimeter = Number(inputLength)*conversion
@@ -264,7 +268,11 @@ export function convertLengthUnitsToMillimeter(preferredUnits: PreferredUnits, l
 }
 
 export function convertLengthUnitsToPreferredUnit(preferredUnits: PreferredUnits, lengthField:string, inputLength:string){
-    const unit:string = preferredUnits[`${lengthField}Unit` as keyof PreferredUnits] as distUnitNames
+    let checkedLengthField = lengthField
+    if(generalLengthPrefixFields.includes(lengthField)){
+        checkedLengthField = "generalLength"
+    }
+    const unit:string = preferredUnits[`${checkedLengthField}Unit` as keyof PreferredUnits] as distUnitNames
     const base = distUnits.filter(length => length.iso === unit)
     const conversion = base[0].base
     const lengthInPreferredUnit = Number(inputLength)/conversion
